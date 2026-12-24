@@ -1,16 +1,16 @@
-﻿{
-    "name":  "splitchain-pilot-api",
-    "private":  true,
-    "scripts":  {
-                    "dev":  "tsx src/server.ts",
-                    "start":  "npx tsx src/server.ts"
-                },
-    "dependencies":  {
-                         "dotenv":  "^16.4.7",
-                         "pg":  "^8.13.1"
-                     },
-    "devDependencies":  {
-                            "tsx":  "^4.19.2",
-                            "typescript":  "^5.7.2"
-                        }
+{
+  "name": "splitchain-pilot-api",
+  "private": true,
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "npx tsx src/server.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
 }
