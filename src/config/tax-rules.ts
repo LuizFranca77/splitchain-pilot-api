@@ -1,0 +1,14 @@
+﻿export type PaymentMethodB2B = "boleto" | "pix" | "ted" | "tef" | "cartao" | "open_finance";
+export type RegimeTributario = "nanoempreendedor" | "mei" | "simples_padrao" | "simples_hibrido" | "regular";
+export type BenefitCode = "aliquota_zero" | "suspensao_conversao_aliquota_zero" | "isencao" | "diferimento" | "reducao_aliquota";
+export const TAX_RULE_BUNDLE_VERSION = "2026-12-stf-lc242-v1";
+export const LEGAL_REFERENCES_2026 = ["LC 214/2025", "LC 227/2026", "LC 236/2026", "LC 242/2026", "Decreto 12.955/2026", "Decreto 13.140/2026", "Resolução CGSN 190/2026", "Resolução CGSN 195/2026", "Resolução CGSN 196/2026", "Ato Técnico Conjunto RFB/CGIBS 5/2026"] as const;
+export const TRANSITION_WINDOW_2027 = { stfDecisionDateISO: "2026-12-23", legacyBridgeStartISO: "2027-01-01", legacyBridgeEndISO: "2027-02-28", cbsIbsIsStartISO: "2027-03-01" } as const;
+export const NANO_MAX_ANNUAL_REVENUE_BRL = 40500;
+export const MEI_ANNUAL_CAP_BRL = 81000;
+export const MEI_DAS_FEE_2027_2028 = { totalEmbeddedBrl: 1.0, cbsShareBrl: 0.994, ibsShareBrl: 0.006, mandatoryInvoiceAllOperations: true } as const;
+export const PHASE1_B2B_SPLIT_METHODS = new Set<PaymentMethodB2B>(["boleto", "pix", "ted", "tef"]);
+export const BENEFIT_PRECEDENCE_ART_7A: readonly BenefitCode[] = ["aliquota_zero", "suspensao_conversao_aliquota_zero", "isencao", "diferimento", "reducao_aliquota"];
+export const isIsoDateInRange = (d: string, s: string, e: string) => d >= s && d <= e;
+export const isStfLegacyBridge = (d: string) => isIsoDateInRange(d, TRANSITION_WINDOW_2027.legacyBridgeStartISO, TRANSITION_WINDOW_2027.legacyBridgeEndISO);
+export const isCbsIbsActive = (d: string) => d >= TRANSITION_WINDOW_2027.cbsIbsIsStartISO;
