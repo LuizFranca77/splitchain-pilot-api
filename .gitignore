@@ -1,0 +1,15 @@
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+*.log
+*.bak
+evaluations-*.json
+Thumbs.db
+Desktop.ini
+.DS_Store
