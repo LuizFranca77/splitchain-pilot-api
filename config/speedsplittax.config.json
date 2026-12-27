@@ -1,0 +1,31 @@
+﻿{
+"brand": {
+"name": "SpeedSplitTax",
+"deprecated_names": ["Speech Shine", "SplitChain"],
+"sibling_platforms": {
+  "condominiums": "SplitCondo 80/20 IA",
+  "audit_architecture": "Tubo de Cristal (SIGO-AV)"
+},
+"descriptors": {
+  "pt-BR": [
+    "Liquidação tributária e contabilidade financeira em tempo real",
+    "Split payment, apuração e balanço automatizado"
+  ],
+  "en": [
+    "Real-time tax settlement and financial accounting",
+    "Automated split payment and audit-ready balance sheets"
+  ]
+},
+"target_audience": [
+  "industry",
+  "retail_commerce",
+  "cfo_accounting_firms"
+],
+"governance": {
+  "registry_br": "pending_check",
+  "inpi_classes": ["09", "35", "42"],
+  "status": "pre_registration",
+  "regulatory_note": "Exibir prazos, regimes e regras de CBS/IBS/split payment conforme o cronograma e a transição vigentes na data da publicação."
+}
+}
+}
