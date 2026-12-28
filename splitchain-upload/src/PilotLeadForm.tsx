@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { enviarLeadPiloto, type PilotLeadResponse } from "./pilotLeads";
 
-export function PilotLeadForm() {
+interface PilotLeadFormProps {
+  onCreated?: () => void;
+}
+
+export function PilotLeadForm({ onCreated }: PilotLeadFormProps) {
   const [empresa, setEmpresa] = useState("");
   const [contato, setContato] = useState("");
   const [setor, setSetor] = useState("industria");
@@ -18,6 +22,11 @@ export function PilotLeadForm() {
     try {
       const res = await enviarLeadPiloto({ empresa, contato, setor });
       setResult(res);
+      setEmpresa("");
+      setContato("");
+      if (res?.ok) {
+        onCreated?.();
+      }
     } catch (err) {
       setError((err as Error).message);
     } finally {

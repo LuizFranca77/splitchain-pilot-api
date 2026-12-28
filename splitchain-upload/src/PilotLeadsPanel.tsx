@@ -5,6 +5,7 @@ import { listarLeadsPiloto, type PilotLeadLogItem } from "./pilotLeadsQuery";
 export function PilotLeadsPanel() {
   const [setor, setSetor] = useState<string>("servicos");
   const [limit, setLimit] = useState<number>(10);
+  const [reloadTick, setReloadTick] = useState<number>(0);
   const [items, setItems] = useState<PilotLeadLogItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,11 +28,11 @@ export function PilotLeadsPanel() {
 
   useEffect(() => {
     void carregarLeads();
-  }, [setor, limit]);
+  }, [setor, limit, reloadTick]);
 
   return (
     <section>
-      <PilotLeadForm />
+      <PilotLeadForm onCreated={() => setReloadTick((n) => n + 1)} />
 
       <div>
         <select value={setor} onChange={(e) => setSetor(e.target.value)}>
@@ -47,7 +48,7 @@ export function PilotLeadsPanel() {
           value={limit}
           onChange={(e) => setLimit(Number(e.target.value) || 10)}
         />
-        <button type="button" onClick={() => void carregarLeads()} disabled={loading}>
+        <button type="button" onClick={() => setReloadTick((n) => n + 1)} disabled={loading}>
           {loading ? "Carregando..." : "Atualizar"}
         </button>
       </div>
