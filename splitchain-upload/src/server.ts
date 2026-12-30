@@ -160,7 +160,52 @@ try {
 }
 return;
 }
+if (pathname === "/api/batches" && req.method === "GET") {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS pilot_batches (
+        id SERIAL PRIMARY KEY,
+        cnpj VARCHAR(14) NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'SIMULATED',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+    const result = await pool.query(
+      "SELECT id, cnpj, status, created_at FROM pilot_batches ORDER BY id DESC LIMIT 20"
+    );
+    sendJson(res, 200, { ok: true, batches: result.rows });
+  } catch (err) {
+    sendJson(res, 500, { ok: false, error: (err as Error).message });
+  }
+  return;
+}
 
+if (pathname === "/api/batches" && req.method === "POST") {
+  try {
+    const body = (await readJsonBody(req)) as { cnpj?: unknown };
+    const rawCnpj = String(body?.cnpj ?? "").replace(/\D/g, "");
+    if (rawCnpj.length !== 14) {
+      sendJson(res, 400, { ok: false, error: "CNPJ deve ter 14 dígitos" });
+      return;
+    }
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS pilot_batches (
+        id SERIAL PRIMARY KEY,
+        cnpj VARCHAR(14) NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'SIMULATED',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+    const result = await pool.query(
+      "INSERT INTO pilot_batches (cnpj, status) VALUES ($1, 'SIMULATED') RETURNING id, cnpj, status, created_at",
+      [rawCnpj]
+    );
+    sendJson(res, 201, { ok: true, batch: result.rows[0] });
+  } catch (err) {
+    sendJson(res, 500, { ok: false, error: (err as Error).message });
+  }
+  return;
+}
 sendJson(res, 404, { ok: false, error: "Not found" });
 });
 
