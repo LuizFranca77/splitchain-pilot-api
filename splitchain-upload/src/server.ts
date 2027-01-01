@@ -16,6 +16,13 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:5500",
 ]);
 
+class InvalidJsonError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "InvalidJsonError";
+  }
+}
+
 function setCorsHeaders(req: http.IncomingMessage, res: http.ServerResponse) {
   const origin = req.headers.origin;
   if (origin && ALLOWED_ORIGINS.has(origin)) {
@@ -63,12 +70,24 @@ function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
       try {
         resolve(JSON.parse(text));
       } catch (err) {
-        reject(err);
+        const msg = err instanceof Error ? err.message : "JSON inválido";
+        reject(new InvalidJsonError(`JSON inválido: ${msg}`));
       }
     });
 
     req.on("error", reject);
   });
+}
+
+async function ensureBatchesTable() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS pilot_batches (
+      id SERIAL PRIMARY KEY,
+      cnpj VARCHAR(14) NOT NULL,
+      status VARCHAR(32) NOT NULL DEFAULT 'SIMULATED',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -161,21 +180,18 @@ const server = http.createServer(async (req, res) => {
       );
       sendJson(res, 201, { ok: true, logged: true, setor });
     } catch (err) {
-      sendJson(res, 400, { ok: false, error: (err as Error).message });
+      if (err instanceof InvalidJsonError) {
+        sendJson(res, 400, { ok: false, error: err.message });
+        return;
+      }
+      sendJson(res, 500, { ok: false, error: (err as Error).message });
     }
     return;
   }
 
   if (pathname === "/api/batches" && req.method === "GET") {
     try {
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS pilot_batches (
-          id SERIAL PRIMARY KEY,
-          cnpj VARCHAR(14) NOT NULL,
-          status VARCHAR(32) NOT NULL DEFAULT 'SIMULATED',
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        );
-      `);
+      await ensureBatchesTable();
       const result = await pool.query(
         "SELECT id, cnpj, status, created_at FROM pilot_batches ORDER BY id DESC LIMIT 20"
       );
@@ -187,21 +203,31 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === "/api/batches" && req.method === "POST") {
+    let body: { cnpj?: unknown };
     try {
-      const body = (await readJsonBody(req)) as { cnpj?: unknown };
-      const rawCnpj = String(body?.cnpj ?? "").replace(/\D/g, "");
-      if (rawCnpj.length !== 14) {
-        sendJson(res, 400, { ok: false, error: "CNPJ deve ter 14 dígitos" });
+      const parsed = await readJsonBody(req);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        sendJson(res, 400, { ok: false, error: "Corpo JSON deve ser um objeto" });
         return;
       }
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS pilot_batches (
-          id SERIAL PRIMARY KEY,
-          cnpj VARCHAR(14) NOT NULL,
-          status VARCHAR(32) NOT NULL DEFAULT 'SIMULATED',
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        );
-      `);
+      body = parsed as { cnpj?: unknown };
+    } catch (err) {
+      if (err instanceof InvalidJsonError) {
+        sendJson(res, 400, { ok: false, error: err.message });
+        return;
+      }
+      sendJson(res, 500, { ok: false, error: (err as Error).message });
+      return;
+    }
+
+    const rawCnpj = String(body.cnpj ?? "").replace(/\D/g, "");
+    if (rawCnpj.length !== 14) {
+      sendJson(res, 400, { ok: false, error: "CNPJ deve ter 14 dígitos" });
+      return;
+    }
+
+    try {
+      await ensureBatchesTable();
       const result = await pool.query(
         "INSERT INTO pilot_batches (cnpj, status) VALUES ($1, 'SIMULATED') RETURNING id, cnpj, status, created_at",
         [rawCnpj]
