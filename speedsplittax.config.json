@@ -1,0 +1,69 @@
+{
+  "brand": "SpeedSplit",
+  "configVersion": "1.0.0-mvp",
+  "regulatoryAnchor": {
+    "date": "2027-03-01",
+    "label": "1 de marco de 2027",
+    "regime": "CBS/IBS Split Payment",
+    "stfPostponementRef": "2026-12-23"
+  },
+  "infrastructure": {
+    "frontend": "luminous-mochi-31f6ab",
+    "backendService": "splitchain-pilot-api",
+    "apiBaseUrl": "https://splitchain-pilot-api.onrender.com",
+    "database": "neondb"
+  },
+  "regimesMatrix": [
+    {
+      "code": "STANDARD_B2B",
+      "name": "Split Payment Padrao B2B",
+      "legalBasis": ["LC 214/2025 Art. 32", "LC 227/2026", "Ato Tecnico Conjunto RFB/CGIBS 5/2026"],
+      "documentLinkage": "real_time_nf",
+      "acquirerCreditPreserved": true,
+      "mvpBehavior": "full_debit_credit_cashflow_simulation"
+    },
+    {
+      "code": "SIMPLIFIED",
+      "name": "Split Payment Simplificado",
+      "legalBasis": ["LC 214/2025 Art. 33"],
+      "documentLinkage": "fixed_parameter_no_nf_lookup",
+      "acquirerCreditPreserved": false,
+      "mvpBehavior": "fast_retention_and_batch_reconciliation"
+    },
+    {
+      "code": "ASSISTED_ASSESSMENT_REF",
+      "name": "Apuracao Assistida (Referencia)",
+      "legalBasis": ["LC 214/2025 Art. 46", "CTN Art. 150"],
+      "documentLinkage": "batch_divergence_audit",
+      "acquirerCreditPreserved": false,
+      "mvpBehavior": "alert_flag_before_closing"
+    }
+  ],
+  "flags": {
+    "regime_split_mode": {
+      "allowedValues": ["STANDARD_B2B", "SIMPLIFIED"],
+      "default": "STANDARD_B2B",
+      "legalBasis": ["LC 214/2025 Arts. 32-33"]
+    },
+    "is_mei": {
+      "type": "boolean",
+      "default": false,
+      "legalBasis": ["Resolucao CGSN 190/2026"]
+    },
+    "is_nanoempreendedor": {
+      "type": "boolean",
+      "default": false,
+      "legalBasis": ["Decreto 13.140/2026", "Resolucao CGSN 195/2026"]
+    },
+    "simples_hibrido_flag": {
+      "allowedValues": ["NONE", "HYBRID_CBS_IBS"],
+      "default": "NONE",
+      "legalBasis": ["Resolucao CGSN 196/2026"]
+    },
+    "regulatory_anchor": {
+      "type": "string",
+      "default": "2027-03-01",
+      "legalBasis": ["Adiamento STF 23/12/2026"]
+    }
+  }
+}

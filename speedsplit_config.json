@@ -1,0 +1,11 @@
+{
+  "brand": "SpeedSplit",
+  "regulatoryAnchor": {
+    "date": "2027-03-01",
+    "label": "1 de marco de 2027",
+    "regime": "CBS/IBS Split Payment"
+  },
+  "apiBaseUrl": "https://splitchain-pilot-api.onrender.com",
+  "frontendUrl": "https://luminous-mochi-31f6ab.netlify.app",
+  "sectors": ["industria", "comercio", "servicos"]
+}
