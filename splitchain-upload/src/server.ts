@@ -12,6 +12,7 @@ const pool = new Pool({
 const ALLOWED_SECTORS = new Set(["industria", "comercio", "servicos"]);
 const ALLOWED_ORIGINS = new Set([
   "https://luminous-mochi-31f6ab.netlify.app",
+  "https://speedsplittax.netlify.app",
   "http://localhost:3000",
   "http://localhost:5173",
   "http://127.0.0.1:5500",
